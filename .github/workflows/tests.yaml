@@ -36,7 +36,7 @@ jobs:
         pip install ".[dev]"
     - name: Check README
       run: python setup.py checkdocs
-    - uses: pre-commit/action@v3.0.0
+    - uses: pre-commit/action@v3.0.1
   tests:
     timeout-minutes: 45
     runs-on: ${{ matrix.os }}
