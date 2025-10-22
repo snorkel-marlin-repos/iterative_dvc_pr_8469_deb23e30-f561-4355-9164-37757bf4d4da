@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 from collections import defaultdict
 from contextlib import contextmanager
@@ -10,6 +11,9 @@ from .fs import localfs
 from .lock import make_lock
 from .utils import relpath
 
+logger = logging.getLogger(__name__)
+
+
 INFO_SCHEMA = {Required("pid"): int, Required("cmd"): str}
 
 SCHEMA = Schema(
@@ -18,6 +22,9 @@ SCHEMA = Schema(
         Optional("read", default={}): {str: [INFO_SCHEMA]},
     }
 )
+
+RWLOCK_FILE = "rwlock"
+RWLOCK_LOCK = "rwlock.lock"
 
 
 class RWLockFileCorruptedError(DvcException):
@@ -35,10 +42,10 @@ class RWLockFileFormatError(DvcException):
 
 @contextmanager
 def _edit_rwlock(lock_dir, fs, hardlink):
-    path = fs.path.join(lock_dir, "rwlock")
+    path = fs.path.join(lock_dir, RWLOCK_FILE)
 
     rwlock_guard = make_lock(
-        fs.path.join(lock_dir, "rwlock.lock"),
+        fs.path.join(lock_dir, RWLOCK_LOCK),
         tmp_dir=lock_dir,
         hardlink_lock=hardlink,
     )
